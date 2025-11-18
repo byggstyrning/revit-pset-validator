@@ -132,11 +132,10 @@ python -m pset_validator.server
 
 ```text
 # User Defined PropertySet Definition File
-PropertySet:	Byggpartner	I	IfcSpace
+PropertySet:	BIP	I	IfcWall
 	BSABe			LABEL		BSABe
 	BSABwr			LABEL		BSABwr
-	TypeID			LABEL		Type Mark
-	Rumsnamn		LABEL		Room Name
+	TypeID			LABEL
 ```
 
 ## Example Output
@@ -166,7 +165,7 @@ Properties: 174
     -> Use 'IfcSpace' instead of 'IFCSPACE'
 
 [WARNING] Warnings: 1
-  WARNING: Line 5: Property 'Rumsnamn' missing Revit parameter mapping
+  WARNING: Line 5: Property 'TypeID' missing Revit parameter mapping
     -> Add Revit parameter name in third column (optional but recommended)
 
 ============================================================

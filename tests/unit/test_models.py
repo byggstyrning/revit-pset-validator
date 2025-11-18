@@ -57,3 +57,5 @@ def test_validation_result_json_serialization():
     assert "test.txt" in json_str
     assert "is_valid" in json_str
 
+
+

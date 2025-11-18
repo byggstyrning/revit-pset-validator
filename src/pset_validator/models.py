@@ -35,3 +35,5 @@ class ValidationResult(BaseModel):
     property_sets_count: int
     total_properties_count: int
 
+
+

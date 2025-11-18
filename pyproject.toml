@@ -41,7 +41,6 @@ dev = [
 
 [project.scripts]
 pset-validator = "pset_validator.__main__:main"
-pset-validator-server = "pset_validator.server_main:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

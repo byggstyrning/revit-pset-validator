@@ -48,3 +48,8 @@ async def validate_pset_content(content: str, ctx: Context) -> dict:
         if os.path.exists(temp_path):
             os.unlink(temp_path)
 
+
+if __name__ == "__main__":
+    """Run the MCP server directly."""
+    mcp.run()
+

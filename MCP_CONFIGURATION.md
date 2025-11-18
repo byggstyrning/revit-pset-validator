@@ -17,7 +17,7 @@ Add the following to the `mcpServers` section:
   "mcpServers": {
     "pset-validator": {
       "command": "python",
-      "args": ["-m", "pset_validator.server_main"],
+      "args": ["-m", "pset_validator.server"],
       "env": {}
     }
   }
@@ -33,27 +33,18 @@ If Python is not in your PATH, use the full path:
   "mcpServers": {
     "pset-validator": {
       "command": "C:\\Python313\\python.exe",
-      "args": ["-m", "pset_validator.server_main"],
+      "args": ["-m", "pset_validator.server"],
       "env": {}
     }
   }
 }
 ```
 
-### Alternative: Using Installed Script
+### Alternative: Run Standalone
 
-If you've installed the package and the script is in your PATH:
-
-```json
-{
-  "mcpServers": {
-    "pset-validator": {
-      "command": "pset-validator-server",
-      "args": [],
-      "env": {}
-    }
-  }
-}
+You can also run the server directly:
+```bash
+python -m pset_validator.server
 ```
 
 ## Complete Example Configuration
@@ -63,7 +54,7 @@ If you've installed the package and the script is in your PATH:
   "mcpServers": {
     "pset-validator": {
       "command": "python",
-      "args": ["-m", "pset_validator.server_main"],
+      "args": ["-m", "pset_validator.server"],
       "env": {}
     },
     "other-server": {

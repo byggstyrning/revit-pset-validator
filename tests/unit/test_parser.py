@@ -166,3 +166,5 @@ PropertySet:\tPset2\tT\tIfcWall
     assert result[0].name == "Pset1"
     assert result[1].name == "Pset2"
 
+
+

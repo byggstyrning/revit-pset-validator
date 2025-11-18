@@ -56,54 +56,53 @@ python -m pset_validator PSET-SPECIFIC.txt --exit-code
 python -m pset_validator PSET-SPECIFIC.txt --warnings-as-errors --exit-code
 ```
 
-### MCP Server Usage
+### MCP Server Usage (Cursor/Claude Desktop)
 
-Add to your Claude Desktop configuration (`claude_desktop_config.json`):
+The FastMCP server can be used with Cursor or Claude Desktop. Add to your MCP configuration:
 
-**Option 1: Using the installed command (recommended)**
-```json
-{
-  "mcpServers": {
-    "pset-validator": {
-      "command": "pset-validator-server",
-      "args": [],
-      "env": {}
-    }
-  }
-}
+**For Cursor:**
+1. **First, install the package:**
+   ```bash
+   pip install -e .
+   ```
+
+2. **Then configure in Cursor settings → MCP servers:**
+   ```json
+   {
+     "mcpServers": {
+       "pset-validator": {
+         "command": "python",
+         "args": ["-m", "pset_validator.server"],
+         "env": {}
+       }
+     }
+   }
+   ```
+
+3. **Restart Cursor** after adding the MCP server configuration.
+
+**Note:** Make sure the `python` command points to the same Python environment where you installed the package. You can verify with:
+```bash
+python -c "import pset_validator; print('OK')"
 ```
 
-**Option 2: Using Python module**
+**For Claude Desktop:**
+Add to `claude_desktop_config.json`:
 ```json
 {
   "mcpServers": {
     "pset-validator": {
       "command": "python",
-      "args": ["-m", "pset_validator.server_main"],
+      "args": ["-m", "pset_validator.server"],
       "env": {}
     }
   }
 }
 ```
 
-**Option 3: Using full Python path (if not in PATH)**
-```json
-{
-  "mcpServers": {
-    "pset-validator": {
-      "command": "C:\\Python313\\python.exe",
-      "args": ["-m", "pset_validator.server_main"],
-      "env": {}
-    }
-  }
-}
-```
-
-Or use programmatically:
-
-```python
-from pset_validator.server_main import main
-main()
+**Or run standalone:**
+```bash
+python -m pset_validator.server
 ```
 
 **Available MCP Tools:**

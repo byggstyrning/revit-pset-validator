@@ -51,28 +51,27 @@ class PSETValidator:
         """
         issues = []
         for entity in entities:
-            # Check if entity is all uppercase (wrong case)
-            if entity.isupper() and entity.startswith("IFC"):
-                issues.append(
-                    ValidationIssue(
-                        severity=IssueSeverity.ERROR,
-                        line_number=line_num,
-                        message=f"Entity name '{entity}' uses wrong case (all uppercase)",
-                        entity=entity,
-                        suggestion=f"Use '{self._convert_to_proper_case(entity)}' instead of '{entity}'",
-                    )
-                )
-            # Check if entity doesn't start with "Ifc"
+            if entity.startswith("IFC"):
+                proper = self._convert_to_proper_case(entity)
+                msg = f"Entity name '{entity}' uses wrong case (all uppercase)"
+                sug = f"Use '{proper}' instead of '{entity}'"
+            elif entity.startswith("Ifc") and entity[3:].isupper():
+                proper = self._convert_to_proper_case("IFC" + entity[3:])
+                msg = f"Entity name '{entity}' uses wrong case (mixed case after 'Ifc')"
+                sug = f"Use '{proper}' instead of '{entity}'"
             elif not entity.startswith("Ifc"):
-                issues.append(
-                    ValidationIssue(
-                        severity=IssueSeverity.ERROR,
-                        line_number=line_num,
-                        message=f"Entity name '{entity}' doesn't follow IFC naming convention",
-                        entity=entity,
-                        suggestion=f"Use 'Ifc{entity}' format",
-                    )
-                )
+                msg = f"Entity name '{entity}' doesn't follow IFC naming convention"
+                sug = f"Use 'Ifc{entity}' format"
+            else:
+                continue  # Valid entity
+            
+            issues.append(ValidationIssue(
+                severity=IssueSeverity.ERROR,
+                line_number=line_num,
+                message=msg,
+                entity=entity,
+                suggestion=sug,
+            ))
         return issues
 
     def _convert_to_proper_case(self, entity: str) -> str:
@@ -321,4 +320,6 @@ class PSETValidator:
             property_sets_count=len(property_sets),
             total_properties_count=total_properties,
         )
+
+
 

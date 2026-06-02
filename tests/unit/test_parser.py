@@ -7,6 +7,8 @@ from pset_validator.parser import (
     parse_pset_file,
     parse_ifc_property_types,
     parse_revit_parameter,
+    extract_raw_property_type_tokens,
+    strip_ifc_type_prefix,
     PropertyValueType,
 )
 
@@ -73,10 +75,20 @@ def test_parse_data_type_without_property_prefix():
 
 
 def test_parse_data_type_with_ifc_prefix():
-    """Test data type parsing with Ifc prefix."""
+    """Test data type parsing with Ifc prefix (Revit strips it; validator rejects it in files)."""
     value_type, types = parse_ifc_property_types("IfcLabel")
     assert value_type == PropertyValueType.SINGLE_VALUE
     assert types == ["Label"]
+    assert extract_raw_property_type_tokens("IfcLabel") == ["IfcLabel"]
+    assert strip_ifc_type_prefix("IfcLabel") == "Label"
+
+
+def test_extract_raw_property_type_tokens_complex():
+    """Test raw token extraction for compound type strings."""
+    assert extract_raw_property_type_tokens("PropertySingleValue.IfcLabel/IfcText") == [
+        "IfcLabel",
+        "IfcText",
+    ]
 
 
 def test_parse_revit_parameter_builtin():

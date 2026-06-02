@@ -63,6 +63,40 @@ def test_data_type_validation(validator, temp_pset_file):
     assert issues[0].severity == IssueSeverity.ERROR
 
 
+def test_ifc_prefixed_data_type_rejected(validator):
+    """Test that Ifc-prefixed data types are rejected (use parsed Revit PropertyType names)."""
+    from pset_validator.parser import Property, PropertyValueType
+
+    prop = Property(
+        name="TestProp",
+        raw_data_type="IfcLabel",
+        property_value_type=PropertyValueType.SINGLE_VALUE,
+        property_types=["Label"],
+        line_number=1,
+    )
+    issues = validator.validate_data_types(prop)
+    assert len(issues) == 1
+    assert issues[0].severity == IssueSeverity.ERROR
+    assert "Ifc" in issues[0].message
+    assert "Label" in issues[0].suggestion
+
+
+def test_ifc_prefixed_data_type_in_file(validator, temp_pset_file):
+    """Test file validation flags Ifc-prefixed types."""
+    content = """PropertySet:\tTestPset\tI\tIfcSpace
+\tProp\tIfcText\tRevitParam
+"""
+    with open(temp_pset_file, "w", encoding="utf-8") as f:
+        f.write(content)
+
+    result = validator.validate_file(temp_pset_file)
+    assert result.is_valid is False
+    ifc_prefix_issues = [
+        issue for issue in result.issues if "unnecessary 'Ifc' prefix" in issue.message
+    ]
+    assert len(ifc_prefix_issues) == 1
+
+
 def test_duplicate_properties(validator, temp_pset_file):
     """Test detection of duplicate properties."""
     content = """PropertySet:\tTestPset\tI\tIfcSpace

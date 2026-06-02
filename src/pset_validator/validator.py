@@ -2,9 +2,15 @@
 
 from typing import List
 from pset_validator.models import ValidationResult, ValidationIssue, IssueSeverity
-from pset_validator.parser import PropertySet, Property, parse_pset_file
+from pset_validator.parser import (
+    PropertySet,
+    Property,
+    parse_pset_file,
+    extract_raw_property_type_tokens,
+    strip_ifc_type_prefix,
+)
 
-# Valid Revit data types (from PSET file format spec and PropertyMap.cs)
+# Valid Revit PropertyType names (parsed form after Ifc-prefix stripping; PropertyMap.cs / PropertySetEntry.cs)
 VALID_DATA_TYPES = {
     "LABEL",
     "TEXT",
@@ -39,6 +45,8 @@ VALID_DATA_TYPES = {
     "ELECTRICALVOLTAGE",
     "CLASSIFICATIONREFERENCE",
 }
+
+_VALID_DATA_TYPES_UPPER = {data_type.upper() for data_type in VALID_DATA_TYPES}
 
 
 class PSETValidator:
@@ -95,19 +103,53 @@ class PSETValidator:
         return None
 
     def validate_data_types(self, property: Property) -> List[ValidationIssue]:
-        """Check valid Revit data types in property_types list."""
-        issues = []
+        """
+        Validate Revit exporter data types using parsed tokens only.
+
+        The Ifc prefix (e.g. IfcLabel) is accepted by Revit but should not appear in PSET files;
+        authors must use the parsed Revit PropertyType name (e.g. Label).
+        """
+        issues: List[ValidationIssue] = []
+        issues.extend(self._validate_no_ifc_prefixed_data_types(property))
+
         for prop_type in property.property_types:
-            if prop_type.upper() not in [dt.upper() for dt in VALID_DATA_TYPES]:
+            if prop_type.upper() not in _VALID_DATA_TYPES_UPPER:
                 issues.append(
                     ValidationIssue(
                         severity=IssueSeverity.ERROR,
                         line_number=property.line_number,
-                        message=f"Invalid data type '{prop_type}' for property '{property.name}'",
+                        message=(
+                            f"Invalid data type '{prop_type}' for property '{property.name}' "
+                            f"(not a supported Revit PropertyType)"
+                        ),
                         property_name=property.name,
                         suggestion=f"Use one of: {', '.join(sorted(VALID_DATA_TYPES))}",
                     )
                 )
+        return issues
+
+    def _validate_no_ifc_prefixed_data_types(self, property: Property) -> List[ValidationIssue]:
+        """Reject Ifc-prefixed type tokens; only parsed Revit PropertyType names are allowed."""
+        issues: List[ValidationIssue] = []
+        prefix = "IFC"
+
+        for raw_token in extract_raw_property_type_tokens(property.raw_data_type):
+            if not raw_token.upper().startswith(prefix) or len(raw_token) <= len(prefix):
+                continue
+
+            parsed = strip_ifc_type_prefix(raw_token)
+            issues.append(
+                ValidationIssue(
+                    severity=IssueSeverity.ERROR,
+                    line_number=property.line_number,
+                    message=(
+                        f"Data type '{raw_token}' uses unnecessary 'Ifc' prefix "
+                        f"for property '{property.name}'"
+                    ),
+                    property_name=property.name,
+                    suggestion=f"Use Revit exporter type '{parsed}' instead of '{raw_token}'",
+                )
+            )
         return issues
 
     def validate_property_set_structure(self, pset: PropertySet) -> List[ValidationIssue]:

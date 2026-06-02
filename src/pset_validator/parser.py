@@ -41,6 +41,34 @@ class PropertySet:
     line_number: int
 
 
+def extract_raw_property_type_tokens(raw_ifc_property_types: str) -> List[str]:
+    """
+    Return data-type tokens exactly as written in the file (before Ifc-prefix stripping).
+
+    Matches the type segment of PropertyMap.cs ParseIfcPropertyTypes.
+    """
+    if not raw_ifc_property_types or not raw_ifc_property_types.strip():
+        return []
+
+    split = raw_ifc_property_types.split(".")
+    data_type_part_to_parse = split[0] if len(split) == 1 else split[1]
+
+    tokens: List[str] = []
+    for raw_property_type in data_type_part_to_parse.split("/"):
+        raw_property_type = raw_property_type.strip()
+        if raw_property_type:
+            tokens.append(raw_property_type)
+    return tokens
+
+
+def strip_ifc_type_prefix(raw_property_type: str) -> str:
+    """Strip optional Ifc prefix from a single type token (Revit exporter behavior)."""
+    prefix = "Ifc"
+    if raw_property_type.upper().startswith(prefix.upper()):
+        return raw_property_type[len(prefix) :]
+    return raw_property_type
+
+
 def parse_ifc_property_types(raw_ifc_property_types: str) -> Tuple[PropertyValueType, List[str]]:
     """
     Parse IFC property types matching PropertyMap.cs ParseIfcPropertyTypes (lines 107-142).
@@ -49,20 +77,17 @@ def parse_ifc_property_types(raw_ifc_property_types: str) -> Tuple[PropertyValue
         raw_ifc_property_types: Raw data type string from file
     
     Returns:
-        Tuple of (PropertyValueType, list of property type strings)
+        Tuple of (PropertyValueType, list of property type strings after Ifc-prefix stripping)
     """
     if not raw_ifc_property_types or not raw_ifc_property_types.strip():
         return PropertyValueType.SINGLE_VALUE, []
 
     # Format: <PropertyValueType>.<ValueType>/<ValueType>/...
     property_types: List[str] = []
-    data_type_part_to_parse = ""
+    property_value_type = PropertyValueType.SINGLE_VALUE
 
     split = raw_ifc_property_types.split(".")
-    if len(split) == 1:
-        property_value_type = PropertyValueType.SINGLE_VALUE
-        data_type_part_to_parse = split[0]
-    elif len(split) >= 2:
+    if len(split) >= 2:
         prefix = "Property"
         with_prefix = split[0].upper().startswith(prefix.upper())
         raw_value_type = split[0][len(prefix) :] if with_prefix else split[0]
@@ -72,20 +97,8 @@ def parse_ifc_property_types(raw_ifc_property_types: str) -> Tuple[PropertyValue
         except ValueError:
             property_value_type = PropertyValueType.SINGLE_VALUE
 
-        data_type_part_to_parse = split[1]
-
-    # Split by '/' for multiple types
-    raw_property_types = data_type_part_to_parse.split("/")
-    for raw_property_type in raw_property_types:
-        raw_property_type = raw_property_type.strip()
-        if not raw_property_type:
-            continue
-
-        prefix = "Ifc"
-        with_prefix = raw_property_type.upper().startswith(prefix.upper())
-        property_types.append(
-            raw_property_type[len(prefix) :] if with_prefix else raw_property_type
-        )
+    for raw_property_type in extract_raw_property_type_tokens(raw_ifc_property_types):
+        property_types.append(strip_ifc_type_prefix(raw_property_type))
 
     return property_value_type, property_types
 

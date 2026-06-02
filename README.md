@@ -116,7 +116,7 @@ python -m pset_validator.server
 1. **Entity Name Case**: Must be `IfcSpace`, not `IFCSPACE` (case-sensitive - critical!)
 2. **Entity Format**: `Ifc` + `EntityName` (proper camelCase)
 3. **Property Set Structure**: Correct format with tab-separated columns
-4. **Data Types**: Valid Revit data types (LABEL, TEXT, BOOLEAN, INTEGER, REAL, etc.)
+4. **Data Types**: Valid Revit `PropertyType` names only (`Label`, `Text`, `Boolean`, `Integer`, `Real`, etc.) — **not** `IfcLabel` / `IfcText` (Revit strips the `Ifc` prefix; use the parsed exporter name in PSET files)
 5. **Required Fields**: PropertySet line must have name, level (I/T), and entity list
 6. **File Format**: Proper tab-separated format for property lines
 
